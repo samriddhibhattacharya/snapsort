@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Upload Event Photos</h2>
+
+<label>Event ID:</label>
+<input type="text" id="event_id" placeholder="Paste Event ID here">
+<br><br>
+
+<input type="file" id="files" multiple>
+<br><br>
+
+<button onclick="uploadFiles()">Upload</button>
+
+<h3>Grouped Results</h3>
+<pre id="result"></pre>
+
+<script>
+async function uploadFiles() {
+
+    const eventId = document.getElementById("event_id").value;
+    const input = document.getElementById("files");
+    const files = input.files;
+
+    if (!eventId) {
+        alert("Enter Event ID");
+        return;
+    }
+
+    if (files.length === 0) {
+        alert("Select files");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("event_id", eventId);
+
+    for (let i = 0; i < files.length; i++) {
+        formData.append("files", files[i]);
+    }
+
+    // Upload photos
+    const uploadResponse = await fetch("http://127.0.0.1:8000/upload-event", {
+        method: "POST",
+        body: formData
+    });
+
+    if (!uploadResponse.ok) {
+        document.getElementById("result").textContent = "Upload failed";
+        return;
+    }
+
+    // Fetch grouped results
+    const response = await fetch(
+        `http://127.0.0.1:8000/get-event-results/${eventId}`
+    );
+
+    if (!response.ok) {
+        document.getElementById("result").textContent = "Fetching results failed";
+        return;
+    }
+
+    const data = await response.json();
+    document.getElementById("result").textContent =
+        JSON.stringify(data, null, 2);
+}
+</script>
+
+</body>
+</html>
