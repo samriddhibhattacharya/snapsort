@@ -2,15 +2,16 @@ from fastapi import FastAPI, UploadFile, File, Form
 from database import participants_collection, events_collection, event_photos_collection
 import os
 from face_utils import generate_embedding, cosine_similarity
-from fastapi import UploadFile, File
-from typing import List
-import shutil
 from fastapi.middleware.cors import CORSMiddleware
-from database import events_collection
 from bson import ObjectId
 from datetime import datetime
+from email_utils import send_email
+from fastapi.staticfiles import StaticFiles
 
 app = FastAPI()
+
+os.makedirs("uploads", exist_ok=True)
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -19,7 +20,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 @app.get("/")
 def home():
@@ -31,13 +32,21 @@ async def add_participant(
     email: str = Form(...),
     photo: UploadFile = File(...)
 ):
+    email = email.strip().lower()
+
+    # CHECK IF EMAIL ALREADY EXISTS
+    existing_participant = participants_collection.find_one({"email": email})
+
+    if existing_participant:
+        return {"error": "Participant already registered"}
+
     file_path = f"uploads/{photo.filename}"
 
     # Save image
     with open(file_path, "wb") as buffer:
         buffer.write(await photo.read())
 
-    # Generate face embedding
+    # Generate embedding
     embedding = generate_embedding(file_path)
 
     if embedding is None:
@@ -53,7 +62,7 @@ async def add_participant(
     participants_collection.insert_one(participant_data)
 
     return {
-        "status": "Participant Added with Face Encoding",
+        "status": "Participant Registered Successfully",
         "name": name,
         "email": email
     }
@@ -127,16 +136,40 @@ async def create_event(
 @app.get("/get-event-results/{event_id}")
 def get_event_results(event_id: str):
 
-    photos = list(event_photos_collection.find(
-        {"event_id": ObjectId(event_id)}
-    ))
+    from bson.errors import InvalidId
+
+    try:
+        event_object_id = ObjectId(event_id)
+    except InvalidId:
+        return {"error": "Invalid event id"}
+
+    try:
+        photos = list(event_photos_collection.find({"event_id": event_object_id}))
+    except Exception as e:
+        return {"error": str(e)}
 
     grouped = {}
 
     for photo in photos:
-        for email in photo["matched_emails"]:
+
+        matched = photo.get("matched_emails", [])
+        filename = photo.get("filename")
+
+        for email in matched:
             if email not in grouped:
                 grouped[email] = []
-            grouped[email].append(photo["filename"])
 
-    return grouped
+            grouped[email].append(f"uploads/{filename}")
+
+    # send emails safely
+    for email, images in grouped.items():
+        try:
+            send_email(email,images)
+        except Exception as e:
+            print("Email error:", e)
+    return{
+        "grouped_photos": grouped,
+        "mail_status": "Emails sent successfully"
+    }
+
+        

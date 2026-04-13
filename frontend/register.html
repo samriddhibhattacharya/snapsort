@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="bg-animation"></div>
+
+<div style="max-width:400px;margin:auto;margin-top:120px;" class="glass">
+
+<h2>Register Participant</h2>
+
+<input id="name" placeholder="Name">
+
+<input id="email" placeholder="Email">
+
+<input type="file" id="photo">
+
+<button onclick="register()">Register</button>
+
+</div>
+
+<script>
+
+async function register(){
+
+let name = document.getElementById("name").value
+let email = document.getElementById("email").value
+let photo = document.getElementById("photo").files[0]
+
+if(!name || !email || !photo){
+alert("Please fill all fields")
+return
+}
+
+let formData = new FormData()
+
+formData.append("name", name)
+formData.append("email", email)
+formData.append("photo", photo)
+
+try{
+
+let res = await fetch("http://127.0.0.1:8000/add-participant",{
+method:"POST",
+body:formData
+})
+
+let data = await res.json()
+
+if(data.error){
+alert(data.error)
+}else{
+alert("Registered Successfully!")
+}
+
+}catch(error){
+
+console.error(error)
+alert("Registration Failed")
+
+}
+
+}
+</script>
+
+</body>
+</html>

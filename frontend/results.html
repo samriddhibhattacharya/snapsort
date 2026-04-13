@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="bg-animation"></div>
+
+<div style="max-width:900px;margin:auto;margin-top:60px;">
+
+<h1>Results</h1>
+
+<div id="loader" class="loader-container">
+<div class="spinner"></div>
+<p id="processingText">Processing photos with AI...</p>
+</div>
+
+<div id="mailBanner" class="mail-banner">
+✓ Emails sent successfully
+</div>
+
+<div id="results" style="display:flex;flex-wrap:wrap;gap:20px;"></div>
+
+<script>
+const messages = [
+"Analyzing faces...",
+"Matching participants...",
+"Sorting photos..."
+]
+
+let msgIndex = 0
+
+setInterval(() => {
+const text = document.getElementById("processingText")
+if(text){
+text.innerText = messages[msgIndex]
+msgIndex = (msgIndex + 1) % messages.length
+}
+}, 1500)
+let eventId = localStorage.getItem("eventId")
+
+console.log("Event ID:", eventId)
+
+fetch(`http://127.0.0.1:8000/get-event-results/${eventId}`)
+.then(response => response.json())
+.then(data => {
+document.getElementById("loader").style.display = "none"
+document.getElementById("mailBanner").style.display = "block"
+
+console.log("RESULT DATA:", data)
+
+let container = document.getElementById("results")
+
+container.innerHTML = ""
+
+if(Object.keys(data).length === 0){
+container.innerHTML = "<h3>No matched photos found</h3>"
+return
+}
+
+for(const email in data.grouped_photos){
+
+let section = document.createElement("div")
+section.className = "glass"
+
+let title = document.createElement("h3")
+title.innerText = email
+
+section.appendChild(title)
+
+data.grouped_photos[email].forEach(img => {
+
+let image = document.createElement("img")
+
+image.src = "http://127.0.0.1:8000/" + img
+image.style.width = "180px"
+image.style.height = "180px"
+image.style.objectFit = "cover"
+image.style.margin = "8px"
+image.style.borderRadius = "8px"
+image.style.marginTop = "10px"
+
+section.appendChild(image)
+
+})
+
+container.appendChild(section)
+
+}
+
+})
+.catch(error => {
+console.error("Fetch error:", error)
+})
+
+</script>
+
+
+
+</body>
+</html>

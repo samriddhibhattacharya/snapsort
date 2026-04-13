@@ -2,6 +2,8 @@
 <html>
 <body>
 
+<form id="uploadForm">
+
 <h2>Upload Event Photos</h2>
 
 <label>Event ID:</label>
@@ -11,13 +13,19 @@
 <input type="file" id="files" multiple>
 <br><br>
 
-<button onclick="uploadFiles()">Upload</button>
+<button type="submit">Upload</button>
+
+</form>
 
 <h3>Grouped Results</h3>
 <pre id="result"></pre>
 
 <script>
-async function uploadFiles() {
+document.getElementById("uploadForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();  // 🔥 STOP REFRESH
+
+    console.log("Form submitted");
 
     const eventId = document.getElementById("event_id").value;
     const input = document.getElementById("files");
@@ -40,31 +48,28 @@ async function uploadFiles() {
         formData.append("files", files[i]);
     }
 
-    // Upload photos
-    const uploadResponse = await fetch("http://127.0.0.1:8000/upload-event", {
-        method: "POST",
-        body: formData
-    });
+    try {
+        const uploadResponse = await fetch("http://127.0.0.1:8000/upload-event", {
+            method: "POST",
+            body: formData
+        });
 
-    if (!uploadResponse.ok) {
-        document.getElementById("result").textContent = "Upload failed";
-        return;
+        console.log("Upload done");
+
+        const response = await fetch(
+            `http://127.0.0.1:8000/get-event-results/${eventId}`
+        );
+
+        const data = await response.json();
+
+        document.getElementById("result").textContent =
+            JSON.stringify(data, null, 2);
+
+    } catch (error) {
+        console.error("Error:", error);
+        alert("Something went wrong");
     }
-
-    // Fetch grouped results
-    const response = await fetch(
-        `http://127.0.0.1:8000/get-event-results/${eventId}`
-    );
-
-    if (!response.ok) {
-        document.getElementById("result").textContent = "Fetching results failed";
-        return;
-    }
-
-    const data = await response.json();
-    document.getElementById("result").textContent =
-        JSON.stringify(data, null, 2);
-}
+});
 </script>
 
 </body>

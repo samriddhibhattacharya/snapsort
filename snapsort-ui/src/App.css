@@ -1,0 +1,174 @@
+*{
+box-sizing:border-box;
+margin:0;
+padding:0;
+font-family:Inter,system-ui;
+}
+
+body{
+background:linear-gradient(120deg,#0f172a,#1e3a8a,#64748b);
+height:100vh;
+color:white;
+overflow:hidden;
+}
+
+/* HERO */
+
+.hero{
+height:100vh;
+width:100%;
+position:relative;
+display:flex;
+flex-direction:column;
+align-items:center;
+}
+
+/* NAVBAR */
+
+.navbar{
+width:100%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:30px 80px;
+}
+
+.logo{
+font-weight:700;
+font-size:22px;
+}
+
+.auth{
+display:flex;
+gap:12px;
+}
+
+.login{
+background:none;
+border:none;
+color:white;
+opacity:.8;
+cursor:pointer;
+}
+
+.signup{
+background:white;
+border:none;
+padding:8px 18px;
+border-radius:20px;
+cursor:pointer;
+}
+
+/* HERO TEXT */
+
+.hero-content{
+text-align:center;
+max-width:900px;
+margin-top:120px;
+}
+
+.hero-content h1{
+font-size:64px;
+line-height:1.2;
+margin-bottom:20px;
+}
+
+.hero-content span{
+color:#c7d2fe;
+}
+
+.hero-content p{
+opacity:.85;
+font-size:18px;
+max-width:600px;
+margin:auto;
+}
+
+/* CAMERA AREA */
+
+.visual{
+position:absolute;
+bottom:80px;
+left:50%;
+transform:translateX(-50%);
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.camera{
+width:260px;
+filter:drop-shadow(0px 10px 30px rgba(0,0,0,.4));
+}
+
+/* CARDS */
+
+.card{
+position:absolute;
+background:white;
+color:black;
+padding:10px 16px;
+border-radius:12px;
+box-shadow:0 10px 30px rgba(0,0,0,.2);
+font-size:14px;
+white-space:nowrap;
+}
+
+/* CARD POSITIONS (around camera) */
+
+.card1{
+top:-50px;
+left:-90px;
+}
+
+.card2{
+top:-40px;
+right:-90px;
+}
+
+.card3{
+bottom:-50px;
+left:50%;
+transform:translateX(-50%);
+}
+
+/* FLOATING ANIMATION */
+
+@keyframes float1{
+0%{transform:translateY(0px);}
+50%{transform:translateY(-10px);}
+100%{transform:translateY(0px);}
+}
+
+@keyframes float2{
+0%{transform:translateY(0px);}
+50%{transform:translateY(-14px);}
+100%{transform:translateY(0px);}
+}
+
+@keyframes float3{
+0%{transform:translateY(0px);}
+50%{transform:translateY(-8px);}
+100%{transform:translateY(0px);}
+}
+
+/* APPLY ANIMATION */
+
+.card1{
+top:-50px;
+left:-90px;
+animation:float1 4s ease-in-out infinite;
+}
+
+.card2{
+top:-40px;
+right:-90px;
+animation:float2 4.5s ease-in-out infinite;
+}
+
+.card3{
+bottom:-50px;
+left:50%;
+transform:translateX(-50%);
+animation:float3 3.5s ease-in-out infinite;
+}

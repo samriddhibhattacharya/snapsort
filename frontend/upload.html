@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="bg-animation"></div>
+
+<div style="max-width:400px;margin:auto;margin-top:120px;" class="glass">
+
+<h2>Upload Photos</h2>
+
+<input id="event_id" placeholder="Event ID">
+
+<input type="file" id="files" multiple>
+
+<button onclick="upload()">Upload</button>
+<div id="loader" class="loader-container">
+<div class="spinner"></div>
+<p>Processing photos with AI...</p>
+</div>
+
+</div>
+
+<script>
+
+/* auto fill event id */
+document.getElementById("event_id").value = localStorage.getItem("eventId")
+formData.append("event_id", localStorage.getItem("eventId"))
+async function upload(){
+document.getElementById("loader").style.display = "block"
+
+let formData = new FormData()
+
+let files = document.getElementById("files").files
+let eventId = localStorage.getItem("eventId")
+
+formData.append("event_id", eventId)
+
+for(let i=0;i<files.length;i++){
+formData.append("files",files[i])
+}
+
+await fetch("http://127.0.0.1:8000/upload-event",{
+method:"POST",
+body:formData
+})
+
+window.location = "results.html"
+
+}
+
+</script>
+
+</body>
+</html>
